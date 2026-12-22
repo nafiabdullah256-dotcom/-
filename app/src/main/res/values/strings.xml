@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">হিসাব বন্ধু</string>
+    <string name="cd_app_logo">Hisab Bondhu Logo</string>
+    <string name="cd_welcome_illustration">Accounting and business growth illustration</string>
+    <string name="cd_profile_avatar">User profile picture</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_toggle_language">Toggle language</string>
+</resources>

@@ -1,0 +1,354 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalId(data, field) {
+      return !(field in data) || isValidId(data[field]);
+    }
+
+    function isValidEpochMillis(val) {
+      return val is int && val >= 0 && val <= 4102444800000;
+    }
+
+    function isValidOptionalEpochMillis(data, field) {
+      return !(field in data) || isValidEpochMillis(data[field]);
+    }
+
+    function isValidAmountPaisa(val) {
+      return val is int && val >= 0 && val <= 100000000000000;
+    }
+
+    function isValidQtyMilli(val) {
+      return val is int && val >= 0 && val <= 1000000000000;
+    }
+
+    function isValidSignedQtyMilli(val) {
+      return val is int && val >= -1000000000000 && val <= 1000000000000;
+    }
+
+    function isValidPaymentMethod(val) {
+      return val in ['CASH', 'BKASH', 'NAGAD', 'BANK', 'CREDIT'];
+    }
+
+    function hasValidCreateTimestamps(data) {
+      return data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function hasValidUpdateTimestamps(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             isValidString(data.personalName, 160) &&
+             isValidString(data.businessType, 160) &&
+             isValidString(data.businessName, 200) &&
+             isValidString(data.businessAddress, 400) &&
+             data.defaultAvatar in ['NONE', 'MALE', 'FEMALE'] &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidBusinessTransaction(data, userId) {
+      return data.userId == userId &&
+             data.type in ['INCOME', 'EXPENSE', 'DUE'] &&
+             isValidAmountPaisa(data.amountPaisa) &&
+             isValidString(data.categoryKey, 80) &&
+             isValidEpochMillis(data.dateEpochMillis) &&
+             isValidString(data.description, 600) &&
+             isValidString(data.partyName, 200) &&
+             isValidPaymentMethod(data.paymentMethod) &&
+             isValidString(data.referenceCode, 80) &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidParty(data, userId) {
+      return data.userId == userId &&
+             data.type in ['CUSTOMER', 'SUPPLIER'] &&
+             isValidString(data.name, 200) &&
+             isValidString(data.phone, 40) &&
+             isValidAmountPaisa(data.openingBalancePaisa) &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidPartyTransaction(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.partySyncId) &&
+             data.entryType in ['OPENING_DUE', 'CREDIT_SALE', 'PAYMENT_RECEIVED', 'OPENING_PAYABLE', 'CREDIT_PURCHASE', 'PAYMENT_MADE'] &&
+             isValidAmountPaisa(data.amountPaisa) &&
+             isValidEpochMillis(data.dateEpochMillis) &&
+             isValidString(data.note, 600) &&
+             isValidOptionalId(data, 'cashTransactionSyncId') &&
+             isValidOptionalEpochMillis(data, 'dueDateEpochMillis') &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidProduct(data, userId) {
+      return data.userId == userId &&
+             isValidString(data.name, 200) &&
+             isValidString(data.sku, 80) &&
+             isValidString(data.category, 120) &&
+             isValidString(data.description, 800) &&
+             isValidString(data.unit, 40) &&
+             isValidAmountPaisa(data.purchasePricePaisa) &&
+             isValidAmountPaisa(data.sellingPricePaisa) &&
+             isValidQtyMilli(data.stockQuantityMilli) &&
+             isValidQtyMilli(data.lowStockThresholdMilli) &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidInventoryPurchase(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.productSyncId) &&
+             isValidOptionalId(data, 'supplierSyncId') &&
+             isValidString(data.supplierName, 200) &&
+             isValidQtyMilli(data.quantityMilli) &&
+             isValidAmountPaisa(data.unitPricePaisa) &&
+             isValidAmountPaisa(data.totalPaisa) &&
+             isValidPaymentMethod(data.paymentMethod) &&
+             isValidOptionalId(data, 'cashTransactionSyncId') &&
+             isValidOptionalId(data, 'partyTransactionSyncId') &&
+             isValidEpochMillis(data.dateEpochMillis) &&
+             isValidString(data.note, 600) &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidInventorySale(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.productSyncId) &&
+             isValidOptionalId(data, 'customerSyncId') &&
+             isValidString(data.customerName, 200) &&
+             isValidQtyMilli(data.quantityMilli) &&
+             isValidAmountPaisa(data.unitSalePricePaisa) &&
+             isValidAmountPaisa(data.unitCostPaisa) &&
+             isValidAmountPaisa(data.totalAmountPaisa) &&
+             isValidAmountPaisa(data.cogsPaisa) &&
+             isValidPaymentMethod(data.paymentMethod) &&
+             isValidOptionalId(data, 'cashTransactionSyncId') &&
+             isValidOptionalId(data, 'partyTransactionSyncId') &&
+             isValidEpochMillis(data.dateEpochMillis) &&
+             isValidString(data.note, 600) &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    function isValidStockMovement(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.productSyncId) &&
+             data.movementType in ['INITIAL_STOCK', 'PURCHASE', 'SALE', 'ADJUST_IN', 'ADJUST_OUT'] &&
+             isValidSignedQtyMilli(data.quantityDeltaMilli) &&
+             isValidQtyMilli(data.resultingStockMilli) &&
+             isValidAmountPaisa(data.unitCostPaisa) &&
+             isValidOptionalId(data, 'referenceSyncId') &&
+             isValidString(data.note, 600) &&
+             isValidEpochMillis(data.dateEpochMillis) &&
+             data.deleted is bool &&
+             isValidEpochMillis(data.createdAtMillis) &&
+             isValidEpochMillis(data.updatedAtMillis);
+    }
+
+    match /users/{userId} {
+      // User root doc is not directly written; lock access to owner only
+      allow read, write: if false;
+
+      match /profile/{profileId} {
+        allow get: if isOwner(userId) && profileId == 'main';
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         profileId == 'main' &&
+                         incoming().keys().hasAll(['userId', 'personalName', 'businessType', 'businessName', 'businessAddress', 'defaultAvatar', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'personalName', 'businessType', 'businessName', 'businessAddress', 'defaultAvatar', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidUserProfile(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         profileId == 'main' &&
+                         isValidUserProfile(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['personalName', 'businessType', 'businessName', 'businessAddress', 'defaultAvatar', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && profileId == 'main';
+      }
+
+      match /transactions/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'type', 'amountPaisa', 'categoryKey', 'dateEpochMillis', 'description', 'partyName', 'paymentMethod', 'referenceCode', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'type', 'amountPaisa', 'categoryKey', 'dateEpochMillis', 'description', 'partyName', 'paymentMethod', 'referenceCode', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidBusinessTransaction(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidBusinessTransaction(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amountPaisa', 'categoryKey', 'dateEpochMillis', 'description', 'partyName', 'paymentMethod', 'referenceCode', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+
+      match /parties/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'type', 'name', 'phone', 'openingBalancePaisa', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'type', 'name', 'phone', 'openingBalancePaisa', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidParty(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidParty(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['type', 'name', 'phone', 'openingBalancePaisa', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+
+      match /party_transactions/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'partySyncId', 'entryType', 'amountPaisa', 'dateEpochMillis', 'note', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'partySyncId', 'entryType', 'amountPaisa', 'dateEpochMillis', 'note', 'cashTransactionSyncId', 'dueDateEpochMillis', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidPartyTransaction(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidPartyTransaction(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['partySyncId', 'entryType', 'amountPaisa', 'dateEpochMillis', 'note', 'cashTransactionSyncId', 'dueDateEpochMillis', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+
+      match /products/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'sku', 'category', 'description', 'unit', 'purchasePricePaisa', 'sellingPricePaisa', 'stockQuantityMilli', 'lowStockThresholdMilli', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'sku', 'category', 'description', 'unit', 'purchasePricePaisa', 'sellingPricePaisa', 'stockQuantityMilli', 'lowStockThresholdMilli', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidProduct(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidProduct(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sku', 'category', 'description', 'unit', 'purchasePricePaisa', 'sellingPricePaisa', 'stockQuantityMilli', 'lowStockThresholdMilli', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+
+      match /inventory_purchases/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'productSyncId', 'supplierName', 'quantityMilli', 'unitPricePaisa', 'totalPaisa', 'paymentMethod', 'dateEpochMillis', 'note', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'productSyncId', 'supplierSyncId', 'supplierName', 'quantityMilli', 'unitPricePaisa', 'totalPaisa', 'paymentMethod', 'cashTransactionSyncId', 'partyTransactionSyncId', 'dateEpochMillis', 'note', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidInventoryPurchase(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidInventoryPurchase(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['productSyncId', 'supplierSyncId', 'supplierName', 'quantityMilli', 'unitPricePaisa', 'totalPaisa', 'paymentMethod', 'cashTransactionSyncId', 'partyTransactionSyncId', 'dateEpochMillis', 'note', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+
+      match /inventory_sales/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'productSyncId', 'customerName', 'quantityMilli', 'unitSalePricePaisa', 'unitCostPaisa', 'totalAmountPaisa', 'cogsPaisa', 'paymentMethod', 'dateEpochMillis', 'note', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'productSyncId', 'customerSyncId', 'customerName', 'quantityMilli', 'unitSalePricePaisa', 'unitCostPaisa', 'totalAmountPaisa', 'cogsPaisa', 'paymentMethod', 'cashTransactionSyncId', 'partyTransactionSyncId', 'dateEpochMillis', 'note', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidInventorySale(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidInventorySale(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['productSyncId', 'customerSyncId', 'customerName', 'quantityMilli', 'unitSalePricePaisa', 'unitCostPaisa', 'totalAmountPaisa', 'cogsPaisa', 'paymentMethod', 'cashTransactionSyncId', 'partyTransactionSyncId', 'dateEpochMillis', 'note', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+
+      match /stock_movements/{syncId} {
+        allow get: if isOwner(userId) && isValidId(syncId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         incoming().keys().hasAll(['userId', 'productSyncId', 'movementType', 'quantityDeltaMilli', 'resultingStockMilli', 'unitCostPaisa', 'note', 'dateEpochMillis', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'productSyncId', 'movementType', 'quantityDeltaMilli', 'resultingStockMilli', 'unitCostPaisa', 'referenceSyncId', 'note', 'dateEpochMillis', 'deleted', 'createdAtMillis', 'updatedAtMillis', 'createdAt', 'updatedAt']) &&
+                         hasValidCreateTimestamps(incoming()) &&
+                         isValidStockMovement(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(syncId) &&
+                         isValidStockMovement(incoming(), userId) &&
+                         hasValidUpdateTimestamps(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAtMillis == existing().createdAtMillis &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['productSyncId', 'movementType', 'quantityDeltaMilli', 'resultingStockMilli', 'unitCostPaisa', 'referenceSyncId', 'note', 'dateEpochMillis', 'deleted', 'updatedAtMillis', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(syncId);
+      }
+    }
+  }
+}

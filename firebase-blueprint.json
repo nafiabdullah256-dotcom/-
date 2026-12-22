@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "User Profile",
+      "description": "User-specific personal and business profile metadata synced across devices (local image file paths are never uploaded).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "personalName": { "type": "string", "description": "Display name (Bengali or English Unicode)." },
+        "businessType": { "type": "string", "description": "Business type or category." },
+        "businessName": { "type": "string", "description": "Business name." },
+        "businessAddress": { "type": "string", "description": "Business address." },
+        "defaultAvatar": { "type": "string", "enum": ["NONE", "MALE", "FEMALE"] },
+        "updatedAtMillis": { "type": "integer", "description": "Client epoch milliseconds used for last-write-wins sync." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "personalName", "businessType", "businessName", "businessAddress", "defaultAvatar", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "BusinessTransactionDoc": {
+      "title": "Business Transaction",
+      "description": "Income, expense, or due ledger entry synchronized with Room business_transactions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["INCOME", "EXPENSE", "DUE"] },
+        "amountPaisa": { "type": "integer" },
+        "categoryKey": { "type": "string" },
+        "dateEpochMillis": { "type": "integer" },
+        "description": { "type": "string" },
+        "partyName": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BKASH", "NAGAD", "BANK", "CREDIT"] },
+        "referenceCode": { "type": "string" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amountPaisa", "categoryKey", "dateEpochMillis", "description", "partyName", "paymentMethod", "referenceCode", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "PartyDoc": {
+      "title": "Customer or Supplier",
+      "description": "Party record synchronized with Room parties table.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["CUSTOMER", "SUPPLIER"] },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "openingBalancePaisa": { "type": "integer" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "name", "phone", "openingBalancePaisa", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "PartyTransactionDoc": {
+      "title": "Party Due or Payment Entry",
+      "description": "Credit entry or payment linked to a party and optionally to a cash transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "partySyncId": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["OPENING_DUE", "CREDIT_SALE", "PAYMENT_RECEIVED", "OPENING_PAYABLE", "CREDIT_PURCHASE", "PAYMENT_MADE"] },
+        "amountPaisa": { "type": "integer" },
+        "dateEpochMillis": { "type": "integer" },
+        "note": { "type": "string" },
+        "cashTransactionSyncId": { "type": "string" },
+        "dueDateEpochMillis": { "type": "integer" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "partySyncId", "entryType", "amountPaisa", "dateEpochMillis", "note", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "ProductDoc": {
+      "title": "Inventory Product",
+      "description": "Product catalog record synchronized with Room products table.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "unit": { "type": "string" },
+        "purchasePricePaisa": { "type": "integer" },
+        "sellingPricePaisa": { "type": "integer" },
+        "stockQuantityMilli": { "type": "integer" },
+        "lowStockThresholdMilli": { "type": "integer" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "sku", "category", "description", "unit", "purchasePricePaisa", "sellingPricePaisa", "stockQuantityMilli", "lowStockThresholdMilli", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "InventoryPurchaseDoc": {
+      "title": "Inventory Purchase",
+      "description": "Stock purchase record linked to a product and optionally to a supplier, cash ledger entry, and party entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productSyncId": { "type": "string" },
+        "supplierSyncId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "quantityMilli": { "type": "integer" },
+        "unitPricePaisa": { "type": "integer" },
+        "totalPaisa": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BKASH", "NAGAD", "BANK", "CREDIT"] },
+        "cashTransactionSyncId": { "type": "string" },
+        "partyTransactionSyncId": { "type": "string" },
+        "dateEpochMillis": { "type": "integer" },
+        "note": { "type": "string" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productSyncId", "supplierName", "quantityMilli", "unitPricePaisa", "totalPaisa", "paymentMethod", "dateEpochMillis", "note", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "InventorySaleDoc": {
+      "title": "Inventory Sale",
+      "description": "Stock sale record linked to a product and optionally to a customer, cash ledger entry, and party entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productSyncId": { "type": "string" },
+        "customerSyncId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "quantityMilli": { "type": "integer" },
+        "unitSalePricePaisa": { "type": "integer" },
+        "unitCostPaisa": { "type": "integer" },
+        "totalAmountPaisa": { "type": "integer" },
+        "cogsPaisa": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BKASH", "NAGAD", "BANK", "CREDIT"] },
+        "cashTransactionSyncId": { "type": "string" },
+        "partyTransactionSyncId": { "type": "string" },
+        "dateEpochMillis": { "type": "integer" },
+        "note": { "type": "string" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productSyncId", "customerName", "quantityMilli", "unitSalePricePaisa", "unitCostPaisa", "totalAmountPaisa", "cogsPaisa", "paymentMethod", "dateEpochMillis", "note", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    },
+    "StockMovementDoc": {
+      "title": "Stock Movement",
+      "description": "Audit log of stock additions, sales, and adjustments.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productSyncId": { "type": "string" },
+        "movementType": { "type": "string", "enum": ["INITIAL_STOCK", "PURCHASE", "SALE", "ADJUST_IN", "ADJUST_OUT"] },
+        "quantityDeltaMilli": { "type": "integer" },
+        "resultingStockMilli": { "type": "integer" },
+        "unitCostPaisa": { "type": "integer" },
+        "referenceSyncId": { "type": "string" },
+        "note": { "type": "string" },
+        "dateEpochMillis": { "type": "integer" },
+        "deleted": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer" },
+        "updatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productSyncId", "movementType", "quantityDeltaMilli", "resultingStockMilli", "unitCostPaisa", "note", "dateEpochMillis", "deleted", "createdAtMillis", "updatedAtMillis", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "User-private profile document (singleton id: main)."
+    },
+    "/users/{userId}/transactions/{syncId}": {
+      "schema": { "$ref": "#/entities/BusinessTransactionDoc" },
+      "description": "User-private income, expense, and due ledger entries."
+    },
+    "/users/{userId}/parties/{syncId}": {
+      "schema": { "$ref": "#/entities/PartyDoc" },
+      "description": "User-private customers and suppliers."
+    },
+    "/users/{userId}/party_transactions/{syncId}": {
+      "schema": { "$ref": "#/entities/PartyTransactionDoc" },
+      "description": "User-private credit and payment entries for customers and suppliers."
+    },
+    "/users/{userId}/products/{syncId}": {
+      "schema": { "$ref": "#/entities/ProductDoc" },
+      "description": "User-private inventory products."
+    },
+    "/users/{userId}/inventory_purchases/{syncId}": {
+      "schema": { "$ref": "#/entities/InventoryPurchaseDoc" },
+      "description": "User-private inventory purchase history."
+    },
+    "/users/{userId}/inventory_sales/{syncId}": {
+      "schema": { "$ref": "#/entities/InventorySaleDoc" },
+      "description": "User-private inventory sales history."
+    },
+    "/users/{userId}/stock_movements/{syncId}": {
+      "schema": { "$ref": "#/entities/StockMovementDoc" },
+      "description": "User-private stock movement audit history."
+    }
+  }
+}

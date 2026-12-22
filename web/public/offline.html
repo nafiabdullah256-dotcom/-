@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#047857" />
+    <title>হিসাব বন্ধু — অফলাইন</title>
+    <style>
+      :root {
+        --bg: #f6f8f7;
+        --surface: #ffffff;
+        --primary: #047857;
+        --primary-soft: #d1fae5;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 32px 24px;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(6, 78, 59, 0.08);
+      }
+      .icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 16px;
+        margin: 0 auto 16px;
+        display: block;
+      }
+      .badge {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: #fef3c7;
+        color: #92400e;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 22px;
+        line-height: 1.35;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 14px;
+        background: var(--primary);
+        color: #fff;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        min-height: 48px;
+        padding: 0 24px;
+        cursor: pointer;
+        width: 100%;
+      }
+      button:active {
+        opacity: 0.9;
+      }
+      .sub {
+        margin-top: 12px;
+        margin-bottom: 0;
+        font-size: 13px;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="icon" src="/icons/icon-192.png" alt="হিসাব বন্ধু" />
+      <div class="badge">অফলাইন মোড</div>
+      <h1>ইন্টারনেট সংযোগ নেই</h1>
+      <p>
+        হিসাব বন্ধু বর্তমানে অফলাইনে আছে। আপনার ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।
+      </p>
+      <button type="button" onclick="window.location.reload()">আবার চেষ্টা করুন</button>
+      <p class="sub">Hisab Bondhu is offline. Reconnect and retry.</p>
+    </main>
+  </body>
+</html>

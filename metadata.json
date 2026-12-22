@@ -1,0 +1,6 @@
+{
+  "name": "হিসাব বন্ধু",
+  "description": "ব্যবসা ও হিসাববিজ্ঞানের স্মার্ট সাথী — ছোট ব্যবসায়ী ও শিক্ষার্থীদের জন্য বাংলা ও ইংরেজি ফিনটেক অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

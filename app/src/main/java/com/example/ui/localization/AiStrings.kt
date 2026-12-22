@@ -1,0 +1,168 @@
+package com.example.ui.localization
+
+import com.example.model.AppLanguage
+
+data class AiStrings(
+    // Entry Cards
+    val businessCardTitle: String,
+    val businessCardSubtitle: String,
+    val studentCardTitle: String,
+    val studentCardSubtitle: String,
+    val aiBadge: String,
+    // Screen Header
+    val businessAssistantTitle: String,
+    val studentTutorTitle: String,
+    val businessModeBadge: String,
+    val studentModeBadge: String,
+    val backContentDescription: String,
+    val clearChatContentDescription: String,
+    // Context & Safety Banners
+    val contextActiveLabel: String,
+    val contextBlockedMismatchLabel: String,
+    val studentContextLabel: String,
+    val readOnlySafetyNote: String,
+    // Empty State & Starter Prompts
+    val businessWelcomeTitle: String,
+    val businessWelcomeBody: String,
+    val studentWelcomeTitle: String,
+    val studentWelcomeBody: String,
+    val starterPromptsHeading: String,
+    val businessPrompts: List<String>,
+    val studentPrompts: List<String>,
+    // Input & Chat Status
+    val inputPlaceholderBusiness: String,
+    val inputPlaceholderStudent: String,
+    val sendContentDescription: String,
+    val thinkingLabel: String,
+    val streamingLabel: String,
+    val youLabel: String,
+    val assistantLabel: String,
+    val retryAction: String,
+    val clearDialogTitle: String,
+    val clearDialogBody: String,
+    val clearConfirmAction: String,
+    val clearedSnackbar: String,
+    // Error Messages
+    val errorOffline: String,
+    val errorTimeout: String,
+    val errorQuotaExceeded: String,
+    val errorAppCheck: String,
+    val errorPermissionDenied: String,
+    val errorEmptyResponse: String,
+    val errorGeneric: String
+)
+
+private val BengaliAiStrings = AiStrings(
+    businessCardTitle = "হিসাব বন্ধু সহায়ক",
+    businessCardSubtitle = "আয়-ব্যয় বিশ্লেষণ, লাভ-ক্ষতি ও বকেয়া পরামর্শ",
+    studentCardTitle = "হিসাব বন্ধু টিউটর",
+    studentCardSubtitle = "জাবেদা, খতিয়ান, রেওয়ামিল ও ধাপে ধাপে সমাধান",
+    aiBadge = "AI",
+    businessAssistantTitle = "AI হিসাব সহায়ক",
+    studentTutorTitle = "AI হিসাব টিউটর",
+    businessModeBadge = "ব্যবসা মোড",
+    studentModeBadge = "শিক্ষার্থী মোড",
+    backContentDescription = "ফিরে যান",
+    clearChatContentDescription = "চ্যাট মুছুন",
+    contextActiveLabel = "আপনার লাইভ রিপোর্ট সংযুক্ত (শুধু পড়ার জন্য)",
+    contextBlockedMismatchLabel = "ভিন্ন অ্যাকাউন্ট — নিরাপত্তার জন্য রিপোর্ট সংযুক্ত নয়",
+    studentContextLabel = "টিউটর মোড — কোনো ব্যবসায়িক তথ্য ব্যবহৃত হচ্ছে না",
+    readOnlySafetyNote = "AI স্বয়ংক্রিয়ভাবে কোনো লেনদেন তৈরি বা পরিবর্তন করবে না।",
+    businessWelcomeTitle = "আসসালামু আলাইকুম! আমি হিসাব বন্ধু",
+    businessWelcomeBody = "আপনার ব্যবসার আয়, ব্যয়, লাভ-ক্ষতি, ক্যাশ ফ্লো, দেনাদার-পাওনাদার ও ইনভেন্টরি নিয়ে বাংলা বা ইংরেজিতে যেকোনো প্রশ্ন করুন।",
+    studentWelcomeTitle = "স্বাগতম! আপনার AI হিসাববিজ্ঞান শিক্ষক",
+    studentWelcomeBody = "ডেবিট-ক্রেডিট, জাবেদা, খতিয়ান, রেওয়ামিল বা আর্থিক বিবরণী বুঝতে বা ভুল ধরতে বাংলা বা ইংরেজিতে প্রশ্ন লিখুন।",
+    starterPromptsHeading = "দ্রুত শুরু করুন",
+    businessPrompts = listOf(
+        "আমার বর্তমান লাভ-ক্ষতি ও আর্থিক অবস্থা বিশ্লেষণ করুন",
+        "কাস্টমারের কাছে সবচেয়ে বেশি কত টাকা পাওনা আছে?",
+        "নগদ প্রবাহ (Cash Flow) ও হিসাবের লাভের পার্থক্য বোঝান",
+        "ব্যবসার খরচ কমানোর বাস্তবসম্মত কিছু পরামর্শ দিন"
+    ),
+    studentPrompts = listOf(
+        "ডেবিট ও ক্রেডিটের সহজ নিয়ম ও হিসাব সমীকরণ বোঝান",
+        "সরলরৈখিক (SLM) ও WDV অবচয়ের পার্থক্য উদাহরণসহ দেখান",
+        "বিক্রীত পণ্যের ব্যয় (COGS), নিট মুনাফা ও ক্যাশ ফ্লোর পার্থক্য বোঝান",
+        "FIFO ও ভারযুক্ত গড় পদ্ধতিতে মজুদ মূল্যায়ন শেখান",
+        "ভ্যাট (Input/Output VAT) হিসাবের শিক্ষামূলক উদাহরণ দাও",
+        "ব্যাংক সমন্বয় বিবরণী (BRS) তৈরির ধাপগুলো অনুশীলন করান"
+    ),
+    inputPlaceholderBusiness = "হিসাব বা রিপোর্ট সম্পর্কে লিখুন...",
+    inputPlaceholderStudent = "হিসাববিজ্ঞানের প্রশ্ন লিখুন...",
+    sendContentDescription = "পাঠান",
+    thinkingLabel = "বিশ্লেষণ করছে...",
+    streamingLabel = "উত্তর লিখছে...",
+    youLabel = "আপনি",
+    assistantLabel = "হিসাব বন্ধু",
+    retryAction = "আবার চেষ্টা করুন",
+    clearDialogTitle = "চ্যাট ইতিহাস মুছবেন?",
+    clearDialogBody = "এই মোডের সব পুরনো AI কথোপকথন মুছে যাবে। আপনার আসল হিসাব বা লেনদেন সম্পূর্ণ নিরাপদ থাকবে।",
+    clearConfirmAction = "মুছে ফেলুন",
+    clearedSnackbar = "AI চ্যাট ইতিহাস পরিষ্কার করা হয়েছে।",
+    errorOffline = "ইন্টারনেট সংযোগ নেই। সংযোগ ফিরে এলে আবার চেষ্টা করুন। অ্যাপের বাকি সব কাজ স্বাভাবিকভাবে চলবে।",
+    errorTimeout = "উত্তর আসতে বেশি সময় লাগছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    errorQuotaExceeded = "AI ব্যবহারের সাময়িক সীমা শেষ হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    errorAppCheck = "নিরাপত্তা যাচাই (App Check) ব্যর্থ হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+    errorPermissionDenied = "এই মুহূর্তে AI সেবায় অনুমতি পাওয়া যাচ্ছে না।",
+    errorEmptyResponse = "কোনো উত্তর পাওয়া যায়নি। প্রশ্নটি একটু স্পষ্ট করে আবার চেষ্টা করুন।",
+    errorGeneric = "AI থেকে উত্তর আনতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।"
+)
+
+private val EnglishAiStrings = AiStrings(
+    businessCardTitle = "Hisab Bondhu Assistant",
+    businessCardSubtitle = "Analyze profit/loss, cash flow, dues & insights",
+    studentCardTitle = "Hisab Bondhu Tutor",
+    studentCardSubtitle = "Step-by-step journals, ledger & mistake checks",
+    aiBadge = "AI",
+    businessAssistantTitle = "AI Accounting Assistant",
+    studentTutorTitle = "AI Accounting Tutor",
+    businessModeBadge = "Business Mode",
+    studentModeBadge = "Student Mode",
+    backContentDescription = "Go back",
+    clearChatContentDescription = "Clear chat",
+    contextActiveLabel = "Live report snapshot attached (Read-only)",
+    contextBlockedMismatchLabel = "Account mismatch — report data withheld for privacy",
+    studentContextLabel = "Tutor Mode — no business data attached",
+    readOnlySafetyNote = "AI never creates or modifies transactions without your confirmation.",
+    businessWelcomeTitle = "Hello! I'm Hisab Bondhu",
+    businessWelcomeBody = "Ask anything about your income, expenses, profit/loss, cash flow, receivables, payables, or stock in Bengali or English.",
+    studentWelcomeTitle = "Welcome to your AI Accounting Tutor",
+    studentWelcomeBody = "Ask for step-by-step help with debit & credit, journal entries, ledger, trial balance, financial statements, or finding mistakes.",
+    starterPromptsHeading = "Quick prompts",
+    businessPrompts = listOf(
+        "Analyze my current profit/loss and financial health",
+        "Which customers owe me the most right now?",
+        "Explain cash flow vs accounting profit simply",
+        "Give practical tips to reduce my business expenses"
+    ),
+    studentPrompts = listOf(
+        "Explain debit/credit rules and A = L + E with examples",
+        "Compare Straight Line (SLM) vs WDV depreciation with a ৳ schedule",
+        "Explain COGS, Net Profit, and why Profit ≠ Cash Flow",
+        "Teach FIFO vs Weighted Average inventory valuation step by step",
+        "Give an educational example of Input vs Output VAT entries",
+        "Quiz me on adjusting entries and bank reconciliation (BRS)"
+    ),
+    inputPlaceholderBusiness = "Ask about your accounts or reports...",
+    inputPlaceholderStudent = "Ask an accounting question...",
+    sendContentDescription = "Send",
+    thinkingLabel = "Analyzing...",
+    streamingLabel = "Writing reply...",
+    youLabel = "You",
+    assistantLabel = "Hisab Bondhu",
+    retryAction = "Retry",
+    clearDialogTitle = "Clear chat history?",
+    clearDialogBody = "All AI messages in this mode will be removed. Your real accounting records remain completely safe.",
+    clearConfirmAction = "Clear",
+    clearedSnackbar = "AI chat history cleared.",
+    errorOffline = "No internet connection. Please retry when online. All other app features keep working normally.",
+    errorTimeout = "The response took too long. Please try again.",
+    errorQuotaExceeded = "Temporary AI quota reached. Please try again shortly.",
+    errorAppCheck = "App Check verification failed. Please retry in a moment.",
+    errorPermissionDenied = "AI service access is currently denied.",
+    errorEmptyResponse = "No response was returned. Try rephrasing your question.",
+    errorGeneric = "Could not get a response from AI. Please try again."
+)
+
+val AppStrings.ai: AiStrings
+    get() = if (language == AppLanguage.BN) BengaliAiStrings else EnglishAiStrings

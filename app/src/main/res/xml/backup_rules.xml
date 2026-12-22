@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude account-binding and App Check prefs so reinstalls do not leak tokens or cause account mismatch -->
+    <exclude domain="sharedpref" path="hisab_bondhu_sync_prefs.xml" />
+    <exclude domain="sharedpref" path="com.google.firebase.appcheck.debug.store." />
+</full-backup-content>
